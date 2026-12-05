@@ -9,8 +9,6 @@ const API = "http://127.0.0.1:18076/v1/blocklist";
 const T1 = "2026-10-31T00:00:00.123456Z", T2 = "2026-10-31T00:00:01.654321Z";
 const ID = "UC0000000000000000000000", OTHER_ID = "UC1111111111111111111111";
 const extensionPath = path.resolve("dist-test");
-const extensionId = createHash("sha256").update(extensionPath).digest("hex").slice(0, 32)
-  .replace(/[0-9a-f]/g, (c) => String.fromCharCode(97 + parseInt(c, 16)));
 const original = { youtube_channel_id: ID, handle: "@antislop-demo-fixture", updated_at: T1 };
 const fixture = `<!doctype html><style>ytd-video-renderer { display:block; width:320px; margin:12px; } .content {height:180px}</style>
 <ytd-video-renderer id="flagged"><div class="content"><a href="/@antislop-demo-fixture">Demo</a></div></ytd-video-renderer>
@@ -32,7 +30,9 @@ async function openBrowser() {
   });
   await context.route("https://www.youtube.com/**", (route) => route.fulfill({ contentType: "text/html", body: fixture }));
   popup = await context.newPage();
-  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  const [runningWorker] = context.serviceWorkers();
+  const worker = runningWorker ?? await context.waitForEvent("serviceworker");
+  await popup.goto(new URL("popup.html", worker.url()).href);
   await expect(popup.locator("#mode")).toBeEnabled();
   page = await context.newPage();
   await page.goto("https://www.youtube.com/watch?v=private-test-video");

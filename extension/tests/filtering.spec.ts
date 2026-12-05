@@ -1,5 +1,4 @@
 import { test, expect, chromium, type BrowserContext, type Page } from "@playwright/test";
-import { createHash } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -9,8 +8,6 @@ let profile: string;
 let page: Page;
 let popup: Page;
 const extensionPath = path.resolve("dist-test");
-const extensionId = createHash("sha256").update(extensionPath).digest("hex").slice(0, 32)
-  .replace(/[0-9a-f]/g, (c) => String.fromCharCode(97 + parseInt(c, 16)));
 const fixture = `<!doctype html><style>
 body { margin: 20px; } ytd-rich-item-renderer, ytd-video-renderer,
 ytd-compact-video-renderer, yt-lockup-view-model { display:block; width:320px; margin:12px; }
@@ -29,7 +26,9 @@ test.beforeAll(async () => {
   });
   await context.route("https://www.youtube.com/**", (route) => route.fulfill({ contentType: "text/html", body: fixture }));
   popup = await context.newPage();
-  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  const [runningWorker] = context.serviceWorkers();
+  const worker = runningWorker ?? await context.waitForEvent("serviceworker");
+  await popup.goto(new URL("popup.html", worker.url()).href);
 });
 test.afterAll(async () => {
   await context?.close();

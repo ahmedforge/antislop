@@ -1,5 +1,6 @@
 import { build } from "esbuild";
 import { copyFile, mkdir, rm, readFile, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 
 // Resolve paths relative to this script, even when invoked from another folder.
 const root = new URL("./", import.meta.url);
@@ -13,8 +14,8 @@ const dist = new URL(testing ? "dist-test/" : "dist/", root);
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 await build({
-  entryPoints: ["content", "popup", "background"].map((name) => new URL(`src/${name}.ts`, root).pathname),
-  outdir: dist.pathname,
+  entryPoints: ["content", "popup", "background"].map((name) => fileURLToPath(new URL(`src/${name}.ts`, root))),
+  outdir: fileURLToPath(dist),
   define: { __ANTISLOP_API_BASE_URL__: JSON.stringify(api.origin) },
   bundle: true,
   format: "iife",

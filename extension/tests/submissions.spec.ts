@@ -1,12 +1,12 @@
 import { test, expect, chromium, type BrowserContext, type Page } from "@playwright/test";
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { createServer, type Server } from "node:http";
 import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 
 const FLAGGED = "UC0000000000000000000000", UNLISTED = "UC1111111111111111111111";
 const root = path.resolve("dist-test");
-const extensionId = createHash("sha256").update(root).digest("hex").slice(0,32).replace(/[0-9a-f]/g,c=>String.fromCharCode(97+parseInt(c,16)));
 const html = `<ytd-video-renderer id="new"><div><a href="/channel/${UNLISTED}">New channel</a></div></ytd-video-renderer>
 <ytd-video-renderer id="handle"><div><a href="/@unknown-fixture">Unknown handle</a></div></ytd-video-renderer>
 <ytd-video-renderer id="flagged"><div><a href="/@antislop-demo-fixture">Flagged handle</a></div></ytd-video-renderer>
@@ -18,7 +18,9 @@ async function openBrowser() {
   context = await chromium.launchPersistentContext(profile, { channel:"chromium",headless:true,args:[`--disable-extensions-except=${root}`,`--load-extension=${root}`] });
   await context.route("https://www.youtube.com/**", route=>route.fulfill({contentType:"text/html",body:html}));
   popup = await context.newPage();
-  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  const [runningWorker] = context.serviceWorkers();
+  const worker = runningWorker ?? await context.waitForEvent("serviceworker");
+  await popup.goto(new URL("popup.html", worker.url()).href);
   await expect(popup.locator("#mode")).toBeEnabled();
   page = await context.newPage();
   await page.goto("https://www.youtube.com/watch?v=private-video");
@@ -52,7 +54,7 @@ test.beforeAll(async()=>{
 test.afterAll(async()=>{await new Promise<void>(resolve=>server.close(()=>resolve()));});
 test.beforeEach(async()=>{
   posts=[];stored=new Map();fail="none";
-  profile=await mkdtemp("/tmp/antislop-submissions-"); await openBrowser();
+  profile=await mkdtemp(path.join(tmpdir(), "antislop-submissions-")); await openBrowser();
 });
 test.afterEach(async()=>{await context?.close();if(profile)await rm(profile,{recursive:true,force:true});});
 
