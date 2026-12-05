@@ -53,3 +53,11 @@ This verifies report/moderation/sync/filter/reveal/appeal/removal across the rea
 browser and backend, with deliberately synthetic channel identity scaffolding.
 Collapse, Hide, live popup settings changes, and a browser restart still need
 live testing. The watch-page identity limitation described above is unresolved.
+
+## December 5, 2026 staging verification
+
+The unpacked extension synced the synthetic demo blocklist from a read-only HTTPS endpoint in a GitHub Codespace. Full and incremental sync succeeded. The public endpoint exposed health and blocklist reads. Reports and appeals were tested against the local test server.
+
+On live YouTube search and Home, a temporary browser-local flag triggered Blur on a real card. On Home the computed filter was `blur(12px)`. Clicking **Show anyway** cleared the filter and kept the same card in the feed. The local cache was restored to the demo entry after the test. No report was submitted.
+
+All 26 extension tests passed in one Windows run. The Codespace serves staging traffic while running and may require port forwarding to be restored after an idle stop.
