@@ -90,3 +90,45 @@
 .antislop-dialog button { padding: 7px 12px; margin-right: 8px; font: inherit; cursor: pointer; }
 .antislop-dialog button:disabled { cursor: default; }
 .antislop-dialog :focus-visible, .antislop-report:focus-visible { outline: 3px solid #0284c7; outline-offset: 2px; }
+/* Keep the button clear of YouTube's duration and overflow controls. */
+:has(> .antislop-block:not([hidden])):not(.antislop-hide) { position: relative; }
+.antislop-block, .antislop-notice, .antislop-notice button {
+  box-sizing: border-box;
+  background: #113b34;
+  color: white;
+  border-radius: 9px;
+  font: 600 13px/1.4 "Segoe UI", system-ui, sans-serif;
+}
+.antislop-block {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  z-index: 6;
+  opacity: 0;
+  pointer-events: none;
+  border: 1px solid #a2d9c8;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+:hover > .antislop-block, .antislop-block:focus-visible { opacity: 1; pointer-events: auto; }
+@media (hover: none) { .antislop-block { opacity: 1; pointer-events: auto; } }
+.antislop-block[hidden], .antislop-blur > .antislop-block { display: none !important; }
+.antislop-block:focus-visible, .antislop-notice button:focus-visible { outline: 3px solid #65ecc3; }
+.antislop-notice {
+  position: fixed;
+  z-index: 2147483647;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 16px;
+  max-width: 90vw;
+  overflow-wrap: anywhere;
+  box-shadow: 0 4px 24px rgb(0 0 0 / 30%);
+}
+.antislop-notice button { margin-left: 15px; color: #82f5d1; padding: 5px; border: 0; cursor: pointer; }
+.antislop-panel { background: #123831; border-color: #42665c; border-radius: 12px; overflow: auto; max-width: 100%; }
+.antislop-panel span { overflow-wrap: anywhere; min-width: 0; }
+.antislop-panel button { padding: 5px 11px; border: none; border-radius: 7px; background: #cbf9e7; color: #103b34; font-weight: 600; }
+.antislop-blur > .antislop-panel { background: rgb(10 35 31 / 81%); }
+.antislop-collapse { display: block !important; width: auto; }
+.antislop-collapse > .antislop-panel:not([hidden]) { min-height: 46px; }

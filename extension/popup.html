@@ -8,16 +8,44 @@
   <script src="popup.js" defer></script>
 </head>
 <body>
-  <h1>AntiSlop</h1>
-  <p>Choose how community-flagged channels appear.</p>
-  <label class="toggle"><input id="enabled" type="checkbox" checked disabled> Enable filtering</label>
-  <label for="mode">Display mode</label>
-  <select id="mode" disabled>
-    <option value="blur" selected>Blur (default)</option>
-    <option value="collapse">Collapse</option>
-    <option value="hide">Hide</option>
-  </select>
-  <p id="warning" role="note" hidden>Hide mode can silently hide wrongly flagged channels.</p>
-  <p id="status" role="status" aria-live="polite"></p>
+  <header><img src="icon48.png" width="34" height="34" alt=""><h1>AntiSlop</h1>
+    <label class="power"><span id="power">Filtering</span><input id="enabled" type="checkbox" aria-label="Enable filtering" checked disabled></label>
+  </header>
+  <main>
+    <section class="summary">
+      <div class="eyebrow">YOUTUBE</div>
+      <strong id="count">Open a YouTube feed</strong>
+      <label class="control" for="mode">Show matches as
+        <select id="mode" disabled>
+          <option value="blur">Blur</option>
+          <option value="collapse" selected>Collapsed rows</option>
+          <option value="hide">Hide completely</option>
+        </select>
+      </label>
+      <p id="warning" role="note" hidden>Matches disappear, including mistakes. Switch to collapsed rows to review them.</p>
+    </section>
+    <section>
+      <label class="control" for="automatic">Match AI labels in titles<input id="automatic" type="checkbox" checked disabled></label>
+      <p>Looks for phrases like “AI cover” and “made with AI”. It can miss unlabeled videos or flag discussions.</p>
+    </section>
+    <section>
+      <div class="control"><h2>My rules</h2><span id="total">0</span></div>
+      <form>
+        <select id="action" aria-label="Rule type">
+          <option value="block">Block channel</option>
+          <option value="allow">Always show channel</option>
+          <option value="phrase">Filter title containing</option>
+        </select>
+        <div class="entry">
+          <input id="input" type="text" required maxlength="300" placeholder="@handle or channel URL" aria-label="Channel or phrase" autocomplete="off">
+          <button id="add" type="submit">Add</button>
+        </div>
+      </form>
+      <p id="status" role="status" aria-live="polite"></p>
+      <ul id="rules"></ul>
+      <p id="hint">Hover over a video and choose Block channel, or add a rule here. Allowed channels skip title filters.</p>
+    </section>
+  </main>
+  <footer id="privacy">Saved on this device · No server required</footer>
 </body>
 </html>

@@ -1,3 +1,4 @@
+declare const __COMMUNITY__: boolean;
 import { openSubmission } from "./submission-ui";
 import type { Entry } from "./blocklist-cache";
 import type { Settings } from "./settings";
@@ -41,8 +42,8 @@ function restoreChildren(state: CardState): void {
   state.inertChildren.clear();
 }
 
-export function applyFilter(card: Element, channel: Channel | null, settings: Settings): void {
-  const identity = JSON.stringify(channel);
+export function applyFilter(card: Element, channel: Channel | null, settings: Settings, reason: string | null, allowed: boolean, videoKey: string): void {
+  const identity = JSON.stringify([channel, videoKey, reason]);
   let state = states.get(card);
   if (state && state.identity !== identity) {
     restoreChildren(state);
@@ -50,12 +51,13 @@ export function applyFilter(card: Element, channel: Channel | null, settings: Se
     state.revealed = false;
   }
   if (state) state.channel = channel;
-  const flagged = channel && (
+  const flagged = __COMMUNITY__ && channel && (
     channel.channelId !== null
       ? ids.has(channel.channelId)
       : channel.handle !== null && handles.has(channel.handle.toLowerCase())
   );
-  if (!flagged || !settings.enabled || state?.revealed) {
+  if (allowed || (!flagged && !reason) || !settings.enabled || state?.revealed) {
+    if (state && (allowed || (!flagged && !reason))) state.revealed = false;
     card.classList.remove(...classes);
     if (state) {
       state.panel.hidden = true;
@@ -72,17 +74,19 @@ export function applyFilter(card: Element, channel: Channel | null, settings: Se
     const appeal = document.createElement("button");
     appeal.type = "button";
     appeal.textContent = "This is wrong";
-    panel.append(label, button, appeal);
+    panel.append(label, button);
+    if (__COMMUNITY__) panel.append(appeal);
     state = { identity, revealed: false, panel, label, button, appeal, channel, inertChildren: new Map() };
     states.set(card, state);
     const savedState = state;
     appeal.addEventListener("click", (event) => {
       event.preventDefault(); event.stopPropagation();
-      if (event.isTrusted && savedState.channel) openSubmission("appeal", { ...savedState.channel }, resolveChannelId(savedState.channel));
+      if (__COMMUNITY__ && event.isTrusted && savedState.channel) openSubmission("appeal", { ...savedState.channel }, resolveChannelId(savedState.channel));
     });
     button.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();
+      if (!event.isTrusted) return;
       savedState.revealed = true;
       card.classList.remove(...classes);
       panel.hidden = true;
@@ -106,7 +110,8 @@ export function applyFilter(card: Element, channel: Channel | null, settings: Se
     card.classList.toggle(`antislop-${mode}`, settings.mode === mode);
   }
   state.panel.hidden = settings.mode === "hide";
-  const label = settings.mode === "collapse" ? "Hidden: AI channel" : "Flagged as AI content by the community";
+  state.appeal.hidden = !flagged;
+  const label = flagged ? (settings.mode === "collapse" ? "Hidden: AI channel" : "Flagged as AI content by the community") : reason!;
   const button = settings.mode === "collapse" ? "Show" : "Show anyway";
   // Avoid mutations when the observer revisits our own panel insertion.
   if (state.label.textContent !== label) state.label.textContent = label;

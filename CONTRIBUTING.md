@@ -22,8 +22,8 @@ committed dependencies.
 
 ## Invariants
 
-- No ML detection or per-video flags. Reports never automatically approve channels.
-- Default to Blur. Preserve original YouTube nodes and use reversible CSS for
+- Community flags apply to channels. Title cues and personal rules stay local. Reports never automatically approve channels.
+- Default to Blur for community and Collapse for standalone. Preserve original YouTube nodes and use reversible CSS for
   Blur, Collapse, and Hide. Keep the Hide warning and reveal/appeal controls.
 - Keep all YouTube selectors in `extension/src/selectors.ts`; cover new layouts
   with synthetic browser fixtures. Tests do not guarantee live YouTube compatibility.

@@ -35,7 +35,7 @@ request URL. Display mode and on/off remain separately in `chrome.storage.sync`.
 - Each fetch has a 15-second timeout. The v1 response size guard is 5 MiB of text
   code units; Chrome's storage quota can impose a tighter effective limit. A list
   that cannot be saved leaves the previously persisted cache intact.
-- With no valid cached list, cards stay visible and Blur remains the default mode.
+- With no valid cache only personal and title rules apply. Blur is the community default.
   There is no hardcoded fallback or automatic seed import.
 
 Only the API origin is granted host permission. Fetch uses `credentials: omit`,
@@ -51,7 +51,7 @@ card; it is not sent to the backend.
 
 ## Local backend and extension
 
-The default build uses `http://127.0.0.1:8000`, matching Compose. From the repo root:
+The optional community build uses `http://127.0.0.1:8000`, matching Compose. From the repo root:
 
 ```bash
 docker compose up -d --wait postgres redis
@@ -61,7 +61,7 @@ docker compose run --rm --no-deps backend alembic upgrade head
 docker compose run --rm --no-deps backend python -m app.seed app/seed.demo.json
 docker compose up -d --wait backend
 npm --prefix extension ci
-npm --prefix extension run build
+npm --prefix extension run build -- --community
 ```
 
 Load `extension/dist` in Chrome's unpacked-extension UI and reload YouTube tabs.
