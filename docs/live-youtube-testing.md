@@ -61,3 +61,17 @@ The unpacked extension synced the synthetic demo blocklist from a read-only HTTP
 On live YouTube search and Home, a temporary browser-local flag triggered Blur on a real card. On Home the computed filter was `blur(12px)`. Clicking **Show anyway** cleared the filter and kept the same card in the feed. The local cache was restored to the demo entry after the test. No report was submitted.
 
 All 26 extension tests passed in one Windows run. The Codespace serves staging traffic while running and may require port forwarding to be restored after an idle stop.
+
+## Standalone v0.2.0 verification on December 15, 2026
+
+A fresh Chromium profile loaded the extracted standalone release ZIP on
+Windows. Public YouTube search results for "ai generated music" included
+matched full-size cards and Shorts previews. The collapsed row showed the
+matching words. Switching to Hide removed a match from layout. Switching to
+Blur and clicking Show anyway revealed it. After turning automatic matching
+off, Block channel and Undo both worked on a real result. The popup counter
+updated on the active tab. No reports, server changes or signed-in profile
+were involved.
+
+This smoke test covers that search layout only. It does not establish a
+detection rate or prove support for all Home, watch, mobile or localized layouts.

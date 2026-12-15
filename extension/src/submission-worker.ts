@@ -33,7 +33,7 @@ function trustedSender(sender: chrome.runtime.MessageSender): boolean {
   if (sender.id !== chrome.runtime.id || !sender.tab || !sender.url) return false;
   try {
     const url = new URL(sender.url);
-    return url.protocol === "https:" && ["www.youtube.com", "youtube.com"].includes(url.hostname);
+    return url.protocol === "https:" && ["www.youtube.com", "youtube.com", "m.youtube.com"].includes(url.hostname);
   } catch { return false; }
 }
 async function submit(message: SubmissionMessage): Promise<SubmissionReply> {

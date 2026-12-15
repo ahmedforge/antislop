@@ -1,29 +1,29 @@
 # AntiSlop
 
-A Chrome Manifest V3 extension that filters community-flagged AI-content
-channels on YouTube, backed by a community blocklist API.
+AntiSlop filters video cards on the YouTube website in Chrome. Version 0.2.0
+works locally after installation. The optional community edition can also sync a
+moderated list and handle reports and appeals. No public API or store listing is
+required for standalone use.
 
-## Status
+## What gets filtered
 
-Stage 12 complete: local MVP with tests, monitoring, documentation, and extension
-ZIP packaging. The public API and Chrome Web Store listing are not deployed.
-Filtering uses a local synced cache; reports do not automatically block channels.
+- English title cues such as “AI cover”, “made with AI”, “AI-generated” and
+  #AIGenerated. Common tutorial and discussion wording is excluded. These rules
+  can be wrong and will miss unlabeled content. No pixels or audio are analyzed.
+- Your own title phrases, matched as case-insensitive substrings, even when
+  automatic title matching is off. For example, enter a distinctive series name.
+- Your personal list of channels. Use **Block channel** on hover or add a
+  YouTube handle, UC channel ID or channel URL in the popup. Use **Always show
+  channel** to exempt a channel. A new rule for the same key replaces the old one.
+  An exact channel ID takes precedence over a handle when both are available.
+- Optional community rules only apply to the community edition. Submissions go
+  to review and never automatically flag other users' feeds.
 
-## Product principles
-
-- Community reports and a seed list identify channels; no ML detection.
-- Version 1 flags entire channels, not individual videos.
-- BLUR is always the default, with the label “Flagged as AI content by the community”
-  and a “Show anyway” button.
-- COLLAPSE shows a thin “Hidden: AI channel” bar with a “Show” button.
-- HIDE uses a CSS class with `display: none`; its popup warning explains that
-  wrongly flagged channels can be hidden silently.
-- Filtering uses reversible CSS classes, never DOM node removal.
-- Blocklist deltas sync to the browser; channel lookups happen locally.
-  The backend must never receive or log viewing activity. Reports contain only
-  what a user explicitly reports.
-- Wrongly flagged creators have an appeals path.
-- All YouTube CSS selectors belong in one configuration file.
+YouTube must expose the matching handle or ID on a card. Some sidebar and Shorts
+cards only have titles. Channel rules and exceptions cannot identify those cards.
+Handles may change or be reassigned. The extension filters recommendations,
+search cards and supported Shorts previews. It does not block direct video URLs,
+inspect the playing video or alter the native YouTube app.
 
 ## Repository layout
 
@@ -59,33 +59,30 @@ npm run build
 Expected: TypeScript exits successfully and the build prints
 `Built extension/dist — ready to load unpacked.`
 
-Load `extension/dist` as an unpacked extension from `chrome://extensions` with
-Developer mode enabled, then reload YouTube. Open the AntiSlop toolbar popup to
-choose Blur (default), Collapse, or Hide and to enable or disable filtering.
-Settings are saved in `chrome.storage.sync` and apply to open tabs without reload.
-Hide mode displays a warning about silently hiding wrongly flagged channels.
+With no API environment variable, this produces the standalone build.
+Use `npm run build -- --standalone` to select it explicitly. Go to
+`chrome://extensions`, enable Developer mode, select **Load unpacked**, choose
+`extension/dist`, and reload YouTube. Disable any older AntiSlop copy first.
 
-The extension syncs from `http://127.0.0.1:8000` by default and filters against its
-local cache. A fresh install keeps cards visible until its first successful sync.
-Failures preserve the last valid list. The backend's optional demo seed contains
-synthetic entries only; no real creators are flagged automatically. See
-[extension sync setup and behavior](docs/extension-sync.md) for backend startup,
-API-origin configuration, caching, and offline behavior.
+The default standalone mode collapses matches into rows with a reason and
+**Show**. Choose **Hide completely** for a clear feed, or **Blur** to retain
+the layout. You can pause filters or change modes without reloading. The popup
+count shows matched cards currently in the tab, including cards below the fold.
+Undo a channel block from the notification or remove its rule in the popup.
+Settings and rules persist in local extension storage. Removing the extension
+clears them. Changing the unpacked folder can give you a different extension ID.
 
-Filtering uses reversible CSS classes. Blur and Collapse offer per-card reveal
-buttons; Hide uses `display: none`. Original YouTube nodes are never removed or
-wrapped. Blurred/hidden children are inert to prevent keyboard interaction; their
-previous inert state is restored when revealed or filtering is disabled. Reveal
-choices last for that card and channel in the current page, and reset if its
-channel identity changes or the page reloads.
+Filtering uses reversible CSS and preserves the original YouTube nodes. Reveal
+applies to one card and resets on video changes or page reload. Card matching
+runs locally and only changed subtrees are rescanned during normal browsing.
 
-The observer scans only changed subtrees during normal browsing and batches card
-updates per animation frame. A WeakMap stores card identity, reveal state, and
-existing controls to avoid duplicate UI while supporting reused cards. Settings
-changes rescan current cards. All YouTube selectors are in `extension/src/selectors.ts`.
-Legacy `/user/` and `/c/` links and cards without recognizable channel links are
-skipped. There are no content-script network requests or viewing-history logs. Background
-requests contain only sync cursors and conditional ETags; no viewed channels or videos.
+### Optional community build
+
+`npm run build -- --community` uses the Compose API at `http://127.0.0.1:8000`
+unless an API origin is specified. This build defaults to Blur, syncs display
+settings via Chrome and adds the community cache, reports and appeals.
+The demo seed contains synthetic channels. See [community setup](docs/extension-sync.md)
+for API configuration, startup and offline behavior.
 
 ### Automated verification
 
@@ -97,7 +94,7 @@ npx playwright install chromium
 npm test
 ```
 
-The tests build a separate `dist-test` extension and load it in isolated Chromium
+The tests build `dist-test` and `dist-standalone-test` and load them in isolated Chromium
 with real Chrome storage/alarms. A local API fixture uses port 18076, and intercepted
 YouTube requests serve controlled fixture HTML. They check default
 blur, classic and nested cards, collapse, hide, live on/off, DOM preservation,
@@ -194,7 +191,7 @@ coverage gate, isolated database setup, and GitHub workflow details.
 See [observability](docs/observability.md) for the ready-to-use local Grafana
 dashboard, metric definitions, privacy boundaries, and monitoring verification.
 
-## Architecture and development
+## Optional community architecture and development
 
 ```mermaid
 flowchart LR
@@ -221,15 +218,8 @@ Read [Privacy](PRIVACY.md) for storage, transmission, and retention details,
 [Contributing](CONTRIBUTING.md) for development rules and verification, and
 [Release preparation](docs/release.md) for ZIP packaging and deployment boundaries.
 
-For a local test ZIP (requires Python 3.12 and installed extension dependencies):
-
-```bash
-python3 scripts/package_extension.py --local
-```
-
-Expected: `dist/antislop-0.1.0-local.zip` and its SHA-256 checksum. This rebuilds
-`extension/dist` without source maps. For a store candidate, configure your own
-deployed HTTPS API as described in the release guide.
+Package the standalone ZIP with `python3 scripts/package_extension.py --standalone`
+after installing extension dependencies. See the release guide for other builds.
 
 ## License
 

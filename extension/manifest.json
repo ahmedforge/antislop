@@ -1,13 +1,14 @@
 {
   "manifest_version": 3,
   "name": "AntiSlop",
-  "version": "0.1.0",
-  "description": "Filter community-flagged YouTube channels with reversible display controls.",
+  "version": "0.2.0",
+  "description": "Filter YouTube recommendations by AI-related title cues, your own keywords and channel rules. Blur, collapse or hide matches.",
   "content_scripts": [
     {
       "matches": [
         "https://www.youtube.com/*",
-        "https://youtube.com/*"
+        "https://youtube.com/*",
+        "https://m.youtube.com/*"
       ],
       "js": [
         "content.js"
@@ -19,18 +20,23 @@
     }
   ],
   "permissions": [
-    "storage",
-    "alarms"
+    "storage"
   ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "AntiSlop"
-  },
-  "background": {
-    "service_worker": "background.js"
+    "default_title": "AntiSlop",
+    "default_icon": {
+      "16": "icon16.png",
+      "32": "icon32.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
   },
   "minimum_chrome_version": "110",
-  "host_permissions": [
-    "http://127.0.0.1/*"
-  ]
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  }
 }

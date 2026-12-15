@@ -1,31 +1,29 @@
+import { COMMUNITY } from "./config";
 export type Mode = "blur" | "collapse" | "hide";
-export type Settings = { mode: Mode; enabled: boolean };
-export const DEFAULT_SETTINGS: Settings = { mode: "blur", enabled: true };
+export type Settings = { mode: Mode; enabled: boolean; automatic: boolean };
+export const DEFAULT_SETTINGS: Settings = { mode: COMMUNITY ? "blur" : "collapse", enabled: true, automatic: true };
+const area = COMMUNITY ? "sync" : "local";
+export const settingsStore = chrome.storage[area];
 
 export function normalizeSettings(raw: Record<string, unknown>): Settings {
   return {
-    mode: raw.mode === "collapse" || raw.mode === "hide" ? raw.mode : "blur",
+    mode: raw.mode === "collapse" || raw.mode === "hide" || raw.mode === "blur" ? raw.mode : DEFAULT_SETTINGS.mode,
     enabled: typeof raw.enabled === "boolean" ? raw.enabled : true,
+    automatic: typeof raw.automatic === "boolean" ? raw.automatic : true,
   };
 }
 
-// Register first and discard stale reads if a live update arrives during startup.
 export function watchSettings(onUpdate: (settings: Settings) => void): void {
-  let current = { ...DEFAULT_SETTINGS };
+  const keys = Object.keys(DEFAULT_SETTINGS);
   let revision = 0;
-  chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== "sync" || !("mode" in changes || "enabled" in changes)) return;
-    revision++;
-    current = normalizeSettings({
-      mode: "mode" in changes ? changes.mode.newValue : current.mode,
-      enabled: "enabled" in changes ? changes.enabled.newValue : current.enabled,
-    });
-    onUpdate(current);
+  function read() {
+    const current = ++revision;
+    void settingsStore.get(keys).then(stored => {
+      if (current === revision) onUpdate(normalizeSettings(stored));
+    }).catch(() => { if (current === revision) onUpdate({ ...DEFAULT_SETTINGS }); });
+  }
+  chrome.storage.onChanged.addListener((changes, source) => {
+    if (source === area && keys.some(key => key in changes)) read();
   });
-  const initialRevision = revision;
-  void chrome.storage.sync.get(["mode", "enabled"]).then((stored) => {
-    if (revision !== initialRevision) return;
-    current = normalizeSettings(stored);
-    onUpdate(current);
-  }).catch(() => onUpdate(current));
+  read();
 }

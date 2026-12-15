@@ -1,20 +1,28 @@
 # AntiSlop privacy
 
-Applies to the repository's v0.1.0 extension and default backend configuration.
-AntiSlop uses a community blocklist, not machine-learning detection. A deployed
-operator must publish this policy with its own contact and retention arrangements.
+## Standalone edition (v0.2.0)
 
-## Data on your device
+The extension reads video titles, links and channel identifiers from cards on
+YouTube pages. It applies rules on your device. Titles, video identifiers and
+per-card reveal state are used in page memory. The popup requests only the
+current count from the active tab. No browsing history is saved or sent by
+AntiSlop. This edition has no backend, analytics, report form or background
+service. YouTube itself still receives your normal browsing requests.
 
-The content script reads channel IDs/handles from YouTube cards to compare them
-with the downloaded blocklist. Card identity and per-card reveal choices remain
-in page memory. AntiSlop does not store or transmit a watch history, video titles,
-video URLs, searches, account identity, or a list of viewed channels.
+`chrome.storage.local` holds display preferences, the automatic filter toggle and
+personal rules, including channel identifiers and phrases you choose. Delete
+individual rules in the popup or uninstall the extension to clear its storage.
+
+## Optional community edition
+
+The following sections cover the additional community service only. Its operator
+must publish contact and retention details. Local title matching and personal
+rules also work in this edition and personal rules stay local.
 
 `chrome.storage.local` holds approved channel IDs/handles, sync cursor, ETag,
 API source URL, last successful sync time, and (after your first explicit
 submission) a random installation UUID. `chrome.storage.sync` holds only the
-chosen display mode and on/off preference; Chrome may sync these through your
+chosen display mode, automatic matching and on/off preferences; Chrome may sync these through your
 browser account according to its settings. The installation UUID is not synced.
 Form drafts remain in the open page and are discarded when closed or reloaded.
 
