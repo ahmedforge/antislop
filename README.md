@@ -12,9 +12,9 @@ patterns, keywords and channel rules. It does not analyze video or audio.
 
 ## Try it in Chrome
 
-1. Check [GitHub Releases](https://github.com/ahmedforge/antislop/releases)
-   for a file ending in `-standalone.zip`. If only source code is available,
-   follow [Setup](#setup) to build the extension locally.
+1. [Download the standalone ZIP for v0.2.0](https://github.com/ahmedforge/antislop/releases/download/v0.2.0/antislop-0.2.0-standalone.zip)
+   or [build from source](#setup). The [release notes](https://github.com/ahmedforge/antislop/releases/tag/v0.2.0)
+   include the SHA-256 checksum.
 2. Extract the standalone ZIP into a folder you plan to keep. Open
    `chrome://extensions` in desktop Chrome and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the folder containing `manifest.json`.
@@ -26,6 +26,12 @@ patterns, keywords and channel rules. It does not analyze video or audio.
 The standalone edition keeps your rules in Chrome and works without an
 AntiSlop account or backend. This is a manual install. To uninstall, select
 **Remove** on the AntiSlop card in `chrome://extensions`.
+
+### Two ways to handle a match
+
+| Collapse into a row | Blur the card |
+| --- | --- |
+| ![Sample feed with an AI Cover title collapsed into a row with a Show button](docs/collapse.png) | ![Same sample feed with the matching card blurred and a Show anyway button](docs/blur.png) |
 
 ## What gets filtered
 
