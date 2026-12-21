@@ -5,6 +5,23 @@ works locally after installation. The optional community edition can also sync a
 moderated list and handle reports and appeals. No public API or store listing is
 required for standalone use.
 
+## Try it in Chrome
+
+1. Check [GitHub Releases](https://github.com/ahmedforge/antislop/releases)
+   for a file ending in `-standalone.zip`. If only source code is available,
+   follow [Setup](#setup) to build the extension locally.
+2. Extract the standalone ZIP into a folder you plan to keep. Open
+   `chrome://extensions` in desktop Chrome and turn on **Developer mode**.
+3. Click **Load unpacked** and choose the folder containing `manifest.json`.
+   Reload any open YouTube tabs.
+4. Pick a title on your YouTube homepage. In the AntiSlop popup, add a
+   distinctive phrase from that title as a filter. The matching card should
+   collapse. Click **Show** to reveal it, then remove the test phrase.
+
+The standalone edition keeps your rules in Chrome and works without an
+AntiSlop account or backend. This is a manual install. To uninstall, select
+**Remove** on the AntiSlop card in `chrome://extensions`.
+
 ## What gets filtered
 
 - English title cues such as “AI cover”, “made with AI”, “AI-generated” and
