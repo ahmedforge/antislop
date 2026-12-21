@@ -5,6 +5,11 @@ works locally after installation. The optional community edition can also sync a
 moderated list and handle reports and appeals. No public API or store listing is
 required for standalone use.
 
+![AntiSlop collapses a title marked AI Cover, reveals it, switches to blur and hide, then restores the feed](docs/antislop-demo.gif)
+
+The standalone extension runs on a sample feed in this demo. It matches title
+patterns, keywords and channel rules. It does not analyze video or audio.
+
 ## Try it in Chrome
 
 1. Check [GitHub Releases](https://github.com/ahmedforge/antislop/releases)
@@ -14,8 +19,8 @@ required for standalone use.
    `chrome://extensions` in desktop Chrome and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the folder containing `manifest.json`.
    Reload any open YouTube tabs.
-4. Pick a title on your YouTube homepage. In the AntiSlop popup, add a
-   distinctive phrase from that title as a filter. The matching card should
+4. Pick a title on your YouTube homepage. In the popup, choose **Filter title
+   containing**, enter a distinctive phrase and click **Add**. The matching card should
    collapse. Click **Show** to reveal it, then remove the test phrase.
 
 The standalone edition keeps your rules in Chrome and works without an

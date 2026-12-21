@@ -75,3 +75,20 @@ were involved.
 
 This smoke test covers that search layout only. It does not establish a
 detection rate or prove support for all Home, watch, mobile or localized layouts.
+
+## Repackaged standalone v0.2.0
+
+Tested the extracted ZIP with SHA-256
+`daeed54575acd3087b422889b03a06e69b34e779dbf7e12a5205e79cbc1cb6fd`
+in a disposable, signed-out Chromium profile on Windows. The search query
+was `ai generated music` on live YouTube.
+
+The extension collapsed matches, hid them, and revealed a blurred result.
+With automatic matching off, blocking a channel blurred its card and Undo
+removed the blur. With automatic matching back on, an Always show rule kept
+the same matching card visible. Removing the exception restored the blur.
+The test tracked that card across changes because applying an exception
+also hides its Block channel control.
+
+This run covered desktop search only. The README animation uses a separate
+sample feed for repeatable examples.
