@@ -53,7 +53,11 @@ def main() -> None:
                 info.compress_type = zipfile.ZIP_DEFLATED
                 info.create_system = 3
                 info.external_attr = 0o100644 << 16
-                output.writestr(info, (dist / name).read_bytes())
+                data = (dist / name).read_bytes()
+                # Git can check out the same text assets with CRLF on Windows.
+                if name.endswith((".css", ".html", ".js", ".json")):
+                    data = data.replace(b"\r\n", b"\n")
+                output.writestr(info, data)
         with zipfile.ZipFile(temporary) as output:
             if output.testzip() is not None:
                 raise SystemExit("ZIP integrity check failed")
