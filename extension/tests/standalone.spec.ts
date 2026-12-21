@@ -2,7 +2,7 @@ import { test, expect, chromium, type BrowserContext, type Page } from "@playwri
 import path from "node:path";
 import { mkdtemp, rm, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-const root = path.resolve("dist-standalone-test");
+const root = path.resolve(process.env.ANTISLOP_TEST_DIR || "dist-standalone-test");
 let context: BrowserContext, popup: Page, page: Page, profile: string;
 const body = `<!doctype html><style>
 ytd-video-renderer, yt-lockup-view-model, ytm-shorts-lockup-view-model-v2 { display:block; width:320px; margin:10px; }

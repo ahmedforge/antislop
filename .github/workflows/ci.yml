@@ -89,5 +89,11 @@ jobs:
         run: npm test
       - name: Verify standalone release packaging
         run: python3 ../scripts/package_extension.py --standalone
+      - name: Test the extracted standalone ZIP in Chromium
+        run: |
+          (cd ../dist && sha256sum --check *-standalone.zip.sha256)
+          unpacked=$(mktemp -d)
+          python3 -m zipfile -e ../dist/*-standalone.zip "$unpacked"
+          ANTISLOP_TEST_DIR="$unpacked" npx playwright test standalone.spec.ts
       - name: Verify local release packaging
         run: python3 ../scripts/package_extension.py --local
